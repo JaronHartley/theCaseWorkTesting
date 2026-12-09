@@ -140,28 +140,23 @@ describe('Case Filters Menu', () => {
     })
 
     it('Should correctly single out a case using the filters', async () => {
-    //loop through the filters to get the names of the filters. I'm hard coding my filters for my example test.
-    const filterNames = ["Jaron Hartley", "Frodo Baggins"]
-    await MainPage.getFilterName(filterNames)
-
-    for (let y = 0; y < filterNames.length; y++)
-        for (let x = 1; x <= 4; x++) {
-
-            await $(`(//div[@class="fui-Accordion"]/div[${x}])`).click();
-
-            const filters = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//div[contains(@class, "___xc6l230") and contains(@class, "f1e2251h")]/div)`)
-            const filterButtons = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//button)`)
-
-            for (let i = 0; i < filters.length; i++) {
-                const currentText = await filters[i].getText()
-                if (currentText.includes(filterNames[y]) || currentText.includes(filterNames[y])){
-                    await filterButtons[i+1].click()
-                }
-                
-        }    
-        }  
-
+    //loop through the filters to get the names of the filters. Apply filters and check for case
+    //Set caseName to the case you want to filter and the filters you want to use 
+        const caseName = await MainPage.filterCase("theCase(Doesn't)Work", "Jaron Hartley", "Frodo Baggins")
+        const rows = await $$('//div[@role="row"]')
+        const caseNameChecker = await rows[1].getText()
+        await expect(rows.length).toEqual(2)
+        await expect(caseNameChecker.includes(caseName)).toBe(true)
     })
+    
+    it('Should correctly display no matching cases when filters have no relevant cases.', async () => {
+    //Apply filters
+
+    
+    
+    
+    })
+
     
     
 })
