@@ -141,7 +141,7 @@ class MainPage {
     }
 
     get filtersMenuOpen () {
-        return $('//div[@data-popper-placement="bottom-end"]')
+        return $('(//div[contains(@class, "fui-PopoverSurface ___198gcsu")])')
     }
 
     filterCategories (x) {
@@ -181,6 +181,10 @@ class MainPage {
         return $('//button[@data-testid="case-filter-clear-filters-button"]')
     }
 
+    get closeFiltersBtn () {
+        return $('//button[@data-testid="case-filter-close-button"]')
+    }
+
     filterDropdownOptions (x) {
         return $(`(//div[contains(@class, "fui-AccordionPanel")]//div[contains(@class, "f1qebnn6")])[${x}]`)
     }
@@ -207,30 +211,39 @@ class MainPage {
     }
 
     filterCase = async (caseName, ...filters) => {
-        //This function takes The case name and as many filters as you want as arguments. Text must match exactly and case name must be first
+       //This function takes The case name and as many filters as you want as arguments. Text must match exactly and case name must be first
+       //Enter null as the first argument to only apply filters without specifying a case
     for (let y = 0; y < filters.length; y++) {
 
-        for (let x = 1; x <= 4; x++) {
 
-            await $(`(//div[@class="fui-Accordion"]/div[${x}])`).click();
+       for (let x = 1; x <= 4; x++) {
 
-            const filterOptions = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//div[contains(@class, "___xc6l230") and contains(@class, "f1e2251h")]/div)`)
-            const filterButtons = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//button)`)
 
-            for (let i = 0; i < filterOptions.length; i++) {
+           await $(`(//div[@class="fui-Accordion"]/div[${x}])`).click();
 
-                const currentText = await filterOptions[i].getText()
 
-                if (currentText.includes(filters[y])) {
-                    await filterButtons[i + 1].click()
-                }
-            }
-        }
+           const filterOptions = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//div[contains(@class, "___xc6l230") and contains(@class, "f1e2251h")]/div)`)
+           const filterButtons = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//button)`)
+
+
+           for (let i = 0; i < filterOptions.length; i++) {
+
+
+               const currentText = await filterOptions[i].getText()
+
+
+               if (currentText.includes(filters[y])) {
+                   await filterButtons[i + 1].click()
+               }
+           }
+       }
     }
     if (caseName !== null) {
-        return caseName
+       return caseName
     }
 }
+
+
 
 }
 

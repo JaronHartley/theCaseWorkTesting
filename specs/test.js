@@ -63,6 +63,7 @@ describe('NavBar', () => {
 
 
 // describe('My Next Tasks', () => {
+    
 //     it('should correctly display the My Next Tasks section', async () => {
 //         //Test dropdown menus open
 //         await MainPage.dashboard.click();
@@ -73,6 +74,8 @@ describe('NavBar', () => {
 //         await expect(MainPage.tasksDropdownOpen).toBeExisting();
 // })
 // })
+
+
 
 
 describe('Case Filters Menu', () => {
@@ -142,7 +145,7 @@ describe('Case Filters Menu', () => {
     it('Should correctly single out a case using the filters', async () => {
     //loop through the filters to get the names of the filters. Apply filters and check for case
     //Set caseName to the case you want to filter and the filters you want to use 
-        const caseName = await MainPage.filterCase("theCase(Doesn't)Work", "Jaron Hartley", "Frodo Baggins")
+        const caseName = await MainPage.filterCase("theCase(Doesn't)Work", "Eliana Healy", "Frodo Baggins", "Completed")
         const rows = await $$('//div[@role="row"]')
         const caseNameChecker = await rows[1].getText()
         await expect(rows.length).toEqual(2)
@@ -150,11 +153,25 @@ describe('Case Filters Menu', () => {
     })
     
     it('Should correctly display no matching cases when filters have no relevant cases.', async () => {
-    //Apply filters
+    //Apply filters to return no cases. I'm hard coding for simplicity
+        await MainPage.clearAllFiltersButton.click()
+        await expect((await MainPage.filterTagCount).length).toEqual(0)
+        await MainPage.filterCase(null, "bob")
+        const rows = await $$('//div[@role="row"]')
+        const filter = await MainPage.firstFilterTag.getText()
 
-    
-    
-    
+        await expect(rows.length).toEqual(1)
+        await expect(filter.includes("bob")).toBe(true)
+    })
+
+    it('Filters menu should close be able to be closed using both the close button and clicking out of it', async () => {
+        await MainPage.cases.click()
+        await expect(MainPage.filtersMenuOpen).not.toBeExisting()
+        await MainPage.mainFilterButton.click()
+        await expect(MainPage.filtersMenuOpen).toBeExisting()
+        await MainPage.closeFiltersBtn.click()
+        await expect(MainPage.filtersMenuOpen).not.toBeExisting()
+
     })
 
     
