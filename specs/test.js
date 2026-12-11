@@ -63,15 +63,48 @@ describe('NavBar', () => {
 describe('My Next Tasks', () => {
 
     it('should correctly display the My Next Tasks section', async () => {
-        //Test dropdown menus open
+        //Test dropdown menus open correctly
         await MainPage.dashboard.click();
         await expect(MainPage.myNextTasks).toBeExisting();
         await MainPage.tasksCaseFilter.click();
         await expect(MainPage.tasksDropdownOpen).toBeExisting();
         await MainPage.sortButton.click();
-        await expect(MainPage.tasksDropdownOpen).toBeExisting();
-        
+        await expect(MainPage.tasksDropdownOpen).toBeExisting();        
 })
+
+    it('Click on each filter, and sort option.', async () => {
+        await MainPage.tasksCaseFilter.click();
+
+        const dropdown = await $('[data-testid="tasks-card-case-filter-dropdown"]');
+
+        // Open it if it isn't already open
+        if (await dropdown.getAttribute('aria-expanded') !== 'true') {
+        await dropdown.click();
+            }
+
+        // Get the ID of the listbox controlled by the dropdown
+        const listboxId = await dropdown.getAttribute('aria-controls');
+
+        console.log("Listbox ID:", listboxId);
+
+        // Locate the actual listbox
+        const listbox = await $(`#${listboxId}`);
+
+        console.log("Listbox exists:", await listbox.isExisting());
+
+        // Inspect its contents
+        console.log("Listbox HTML:", await listbox.getHTML());
+
+        const options = await listbox.$$('[role="option"]');
+
+        console.log("Number of options:", options.length);
+
+        for (let i = 0; i < options.length; i++) {
+            console.log(`Option ${i}:`, await options[i].getText());
+        }
+
+
+    })
 })
 
 
