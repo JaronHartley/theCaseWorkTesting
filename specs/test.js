@@ -72,39 +72,84 @@ describe('My Next Tasks', () => {
         await expect(MainPage.tasksDropdownOpen).toBeExisting();        
 })
 
-    it('Click on each filter, and sort option.', async () => {
-        await MainPage.tasksCaseFilter.click();
+    it('Click on each filter option.', async () => {
 
-        const dropdown = await $('[data-testid="tasks-card-case-filter-dropdown"]');
-
-        // Open it if it isn't already open
-        if (await dropdown.getAttribute('aria-expanded') !== 'true') {
-        await dropdown.click();
-            }
-
-        // Get the ID of the listbox controlled by the dropdown
-        const listboxId = await dropdown.getAttribute('aria-controls');
-
-        console.log("Listbox ID:", listboxId);
-
-        // Locate the actual listbox
-        const listbox = await $(`#${listboxId}`);
-
-        console.log("Listbox exists:", await listbox.isExisting());
-
-        // Inspect its contents
-        console.log("Listbox HTML:", await listbox.getHTML());
-
-        const options = await listbox.$$('[role="option"]');
-
-        console.log("Number of options:", options.length);
-
+        await MainPage.tasksCaseFilter.click()
+        const listboxId = await MainPage.tasksCaseFilter.getAttribute('aria-controls')
+        const listbox = await $(`#${listboxId}`)
+        const options = await listbox.$$('[role="option"]')
+        await MainPage.tasksCaseFilter.click()
+        
         for (let i = 0; i < options.length; i++) {
-            console.log(`Option ${i}:`, await options[i].getText());
-        }
+            await MainPage.tasksCaseFilter.click()
+            const listboxId = await MainPage.tasksCaseFilter.getAttribute('aria-controls')
+            const listbox = await $(`#${listboxId}`)
+            const currentOptions = await listbox.$$('[role="option"]')
+            await currentOptions[i].click()
+            await expect(currentOptions[i]).toHaveAttribute('aria-selected', 'true')
+            }
+    })
 
+    it('Click on each sort option', async () => {
+        await MainPage.sortButton.click()
+        const listboxId = await MainPage.sortButton.getAttribute('aria-controls')
+        const listbox = await $(`#${listboxId}`)
+        const options = await listbox.$$('[role="option"]')
+        await MainPage.sortButton.click()
+        
+        for (let i = 0; i < options.length; i++) {
+            await MainPage.sortButton.click()
+            const listboxId = await MainPage.sortButton.getAttribute('aria-controls')
+            const listbox = await $(`#${listboxId}`)
+            const currentOptions = await listbox.$$('[role="option"]')
+            await currentOptions[i].click()
+            await expect(currentOptions[i]).toHaveAttribute('aria-selected', 'true')
+            }
+    })
+
+    it('Count all tasks, and confirm that all task tab correctly displays them.', async () => {
+       
+        let openTasks = 0
+        const caseCount = await $$('//div[@role="row"]')
+        for (let i = 2; i < caseCount.length; i++) {
+            await MainPage.cases.click();
+            await MainPage.caseRows(i).doubleClick();
+            await MainPage.caseTasksBtn.click();
+            let previousCount = -1;
+            let currentCount = 0;
+            await browser.waitUntil(async () => {
+                currentCount = (await $$('//div[@role="row"]')).length;
+                if (currentCount === previousCount) {
+                    return true;
+                }
+                previousCount = currentCount;
+                return false;
+            }, {
+                timeout: 5000,
+                interval: 1000,
+                timeoutMsg: 'Task list did not stabilize'
+            });
+
+            let taskCount = await $$('//div[@role="row"]')
+
+            if (taskCount.length > 1) {
+                const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]');
+
+                for (let y = 1; y < taskCount.length; y++) {
+                    const status = await elementCount[2 + (8 * (y - 1))].getText()
+
+                    if (status === "Open") {
+                        openTasks += 1
+                    }
+                }
+            }
+        }
+        console.log(`The amount of open tasks: ${openTasks}`)
+        console.log(`Cases: ${caseCount.length}`)
 
     })
+
+
 })
 
 

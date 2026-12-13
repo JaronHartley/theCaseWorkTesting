@@ -135,6 +135,10 @@ class MainPage {
         return $('//div[@style="max-height: calc(-4rem + 50vh); scrollbar-width: thin; flex: 0 1 auto;"]//button[@aria-expanded="true"]')
     }
 
+    get caseTasksBtn () {
+        return $('//button[@value="caseTasks"]')
+    }
+
     //Selectors for Case Filter button
     get mainFilterButton () {
         return $('//button[@data-testid="cases-page-filters-button"]')
