@@ -5,7 +5,7 @@ import credentials from './credentials.js';
 class MainPage {
 
 //url
-    open () {
+    websiteURL () {
         return browser.url(`https://app.thecasework.com/`)
     }
 
@@ -137,6 +137,44 @@ class MainPage {
 
     get caseTasksBtn () {
         return $('//button[@value="caseTasks"]')
+    }
+
+    get allMyTasksBtn () {
+        return $('//button[.//span[text()="All My Tasks"]]')
+    }
+    
+    get myNextTasksBtn () {
+        return $('//button[.//span[text()="My Next Tasks"]]')
+    }
+
+    get infoButton () {
+        return $('//button[@aria-label="About task views"]')
+    }
+
+    get infoButtonPopup () {
+        return $('//div[contains(@class, "fui-PopoverSurface fui-InfoButton__info")]')
+    }
+
+    addTask = async (task) => {
+        const {
+            title,
+            assignedTo,
+            description,
+            results,
+            billable,
+            deadline,
+            category,
+            effort,
+            case 
+        } = task;
+
+
+        }
+
+    }
+
+    get tasktTitleInput () {
+        $x('//input[@placeholder="Enter Task Title"]')
     }
 
     //Selectors for Case Filter button

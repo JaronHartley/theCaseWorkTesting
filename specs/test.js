@@ -5,7 +5,7 @@ import Credentials from '../pageobjects/credentials.js';
 describe('NavBar', () => {
     it('should correctly navigate through the quick nav bar', async () => {
         //login
-        await MainPage.open();
+        await MainPage.websiteURL();
         await MainPage.login(Credentials.user, Credentials.pass);
 
         //Open main page and confirm the nav bar can be collapsed and expanded
@@ -107,59 +107,119 @@ describe('My Next Tasks', () => {
             }
     })
 
-    it('Count all tasks, and confirm that all task tab correctly displays them.', async () => {
-       
-        let openTasks = 0
-        const caseCount = await $$('//div[@role="row" and contains(@class, "fui-DataGridRow")]');
+    // it('Count all tasks, and confirm that all task tab correctly displays them.', async () => {
+    //     // This is hard coded to check for tasks under Jaron Hartley
+    //     let myOpenTasks = 0
+    //     await MainPage.cases.click()
+    //     const caseCount = await $$('//div[@role="row"]')
 
-        
-            await $('//div[@role="grid"]').getAttribute('aria-rowcount');
-        for (let i = 2; i < caseCount.length; i++) {
-            await MainPage.cases.click();
-            await MainPage.caseRows(i).doubleClick();
-            await MainPage.caseTasksBtn.click();
-            let previousCount = -1;
-            let currentCount = 0;
-            await browser.waitUntil(async () => {
-                currentCount = (await $$('//div[@role="row"]')).length;
-                if (currentCount === previousCount) {
-                    return true;
-                }
-                previousCount = currentCount;
-                return false;
-            }, {
-                timeout: 5000,
-                interval: 1000,
-                timeoutMsg: 'Task list did not stabilize'
-            });
+    //     for (let i = 2; i < caseCount.length; i++) {
+    //         await MainPage.cases.click();
+    //         await MainPage.caseRows(i).doubleClick();
+    //         await MainPage.caseTasksBtn.click();
+    //         let previousCount = -1;
+    //         let currentCount = 0;
+    //         await browser.waitUntil(async () => {
+    //             currentCount = (await $$('//div[@role="row"]')).length;
+    //             if (currentCount === previousCount) {
+    //                 return true;
+    //             }
+    //             previousCount = currentCount;
+    //             return false;
+    //         }, {
+    //             timeout: 5000,
+    //             interval: 1500,
+    //             timeoutMsg: 'Task list did not stabilize'
+    //         });
 
-            let taskCount = await $$('//div[@role="row"]')
+    //         let taskCount = await $$('//div[@role="row"]')
 
-            if (taskCount.length > 1) {
-                const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]');
+    //         if (taskCount.length > 1) {
+    //             const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]');
 
-                for (let y = 1; y < taskCount.length; y++) {
-                    const status = await elementCount[2 + (8 * (y - 1))].getText()
+    //             for (let y = 1; y < taskCount.length; y++) {
+    //                 const status = await elementCount[2 + (8 * (y - 1))].getText()
+    //                 const name = await elementCount[5 + (8 * (y - 1))].getText()
 
-                    if (status === "Open") {
-                        openTasks += 1
-                    }
-                }
-            }
-        }
-        console.log(`The amount of open tasks: ${openTasks}`)
-        console.log(`Cases: ${caseCount.length}`)
-        await MainPage.cases.click()
-        const rows = await $$('//div[@role="row"]');
+    //                 if (status === "Open" && name === "Jaron Hartley") {
+    //                     myOpenTasks += 1
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     await MainPage.dashboard.click()
+    //     await MainPage.allMyTasksBtn.click()
+    //     const first = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
+    //     await first[0].waitForExist({timeout: 5000})
+    //     const allMyTasks = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
+    //     await expect(myOpenTasks).toEqual(allMyTasks.length)
 
-        console.log("Total rows:", rows.length);
+    // }).timeout(80000)
 
-        for (let i = 0; i < rows.length; i++) {
-            console.log(`Row ${i}:`, await rows[i].getText());
-}
+    // it('Count all "Next Tasks" and confirm that they are correctly displayed.', async () => {
+    //     // This is hard coded to check for tasks under Jaron Hartley
+    //     let myOpenTasks = 0
+    //     await MainPage.cases.click()
+    //     const caseCount = await $$('//div[@role="row"]')
 
+    //     for (let i = 2; i < caseCount.length; i++) {
+    //         await MainPage.cases.click();
+    //         await MainPage.caseRows(i).doubleClick();
+    //         await MainPage.caseTasksBtn.click();
+    //         let previousCount = -1;
+    //         let currentCount = 0;
+    //         await browser.waitUntil(async () => {
+    //             currentCount = (await $$('//div[@role="row"]')).length;
+    //             if (currentCount === previousCount) {
+    //                 return true;
+    //             }
+    //             previousCount = currentCount;
+    //             return false;
+    //         }, {
+    //             timeout: 5000,
+    //             interval: 1500,
+    //             timeoutMsg: 'Task list did not stabilize'
+    //         });
+
+    //         let taskCount = await $$('//div[@role="row"]')
+
+    //         if (taskCount.length > 1) {
+    //             const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]');
+
+    //             for (let y = 1; y < taskCount.length; y++) {
+    //                 const status = await elementCount[2 + (8 * (y - 1))].getText()
+    //                 const name = await elementCount[5 + (8 * (y - 1))].getText()
+    //                 const milestone = await elementCount[4 + (8 * (y - 1))].getText()
+    //                 console.log(`Milestone text: ${milestone}`)
+
+    //                 if (status === "Open" && name === "Jaron Hartley" && milestone !== "") {
+    //                     myOpenTasks += 1
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     await MainPage.dashboard.click()
+    //     await MainPage.myNextTasksBtn.click()
+    //     const tasksElements = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
+    //     await tasksElements[0].waitForExist({timeout: 5000})
+    //     const allMyTasks = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
+    //     await expect(myOpenTasks).toEqual(allMyTasks.length)
+
+    // })
+
+    it('Test the info button next to the Tasks tabs', async () => {
+        await MainPage.dashboard.click()
+        await MainPage.infoButton.click()
+        await expect(MainPage.infoButtonPopup.toBeExisting())
     })
 
+    it('Add Task Button positive test', async () => {
+
+        await MainPage.dashboard.click()
+        await MainPage.addTaskButton.click()
+        
+
+    })
 
 })
 
