@@ -155,27 +155,28 @@ class MainPage {
         return $('//div[contains(@class, "fui-PopoverSurface fui-InfoButton__info")]')
     }
 
+    get tasktTitleInput () {
+        $x('//input[@placeholder="Enter Task Title"]')
+    }
+
     addTask = async (task) => {
         const {
             title,
             assignedTo,
-            description,
+            description = "",
             results,
-            billable,
+            billable = false,
             deadline,
             category,
             effort,
-            case 
+            case,
+            comment
+
         } = task;
 
 
-        }
-
     }
 
-    get tasktTitleInput () {
-        $x('//input[@placeholder="Enter Task Title"]')
-    }
 
     //Selectors for Case Filter button
     get mainFilterButton () {
