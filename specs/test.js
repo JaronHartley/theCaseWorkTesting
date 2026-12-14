@@ -110,7 +110,10 @@ describe('My Next Tasks', () => {
     it('Count all tasks, and confirm that all task tab correctly displays them.', async () => {
        
         let openTasks = 0
-        const caseCount = await $$('//div[@role="row"]')
+        const caseCount = await $$('//div[@role="row" and contains(@class, "fui-DataGridRow")]');
+
+        
+            await $('//div[@role="grid"]').getAttribute('aria-rowcount');
         for (let i = 2; i < caseCount.length; i++) {
             await MainPage.cases.click();
             await MainPage.caseRows(i).doubleClick();
@@ -146,6 +149,14 @@ describe('My Next Tasks', () => {
         }
         console.log(`The amount of open tasks: ${openTasks}`)
         console.log(`Cases: ${caseCount.length}`)
+        await MainPage.cases.click()
+        const rows = await $$('//div[@role="row"]');
+
+        console.log("Total rows:", rows.length);
+
+        for (let i = 0; i < rows.length; i++) {
+            console.log(`Row ${i}:`, await rows[i].getText());
+}
 
     })
 
