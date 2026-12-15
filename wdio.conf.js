@@ -29,7 +29,7 @@ export const config = {
     ],
     //
     // ============
-    // Capabilities
+    // Capabilities 
     // ============
     // Define your capabilities here. WebdriverIO can run multiple capabilities at the same
     // time. Depending on the number of capabilities, WebdriverIO launches several test
@@ -50,7 +50,10 @@ export const config = {
     // https://saucelabs.com/platform/platform-configurator
     //
     capabilities: [{
-        browserName: 'chrome'
+        browserName: 'chrome',
+        'goog:chromeOptions': {
+        args: ['--start-maximized']
+    }
     }],
 
     //

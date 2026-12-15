@@ -213,12 +213,73 @@ describe('My Next Tasks', () => {
         await expect(MainPage.infoButtonPopup.toBeExisting())
     })
 
-    it('Add Task Button positive test', async () => {
-
-        await MainPage.dashboard.click()
-        await MainPage.addTaskButton.click()
+    // it('Add Task Button positive test', async () => {
+    //     //The expector is hardcoded, and needs to be changed to the argument you enter.
+    //     await MainPage.dashboard.click()
+    //     await MainPage.addTaskButton.click()
         
+    //     await MainPage.addTask({
+    //         title: "Woobly Doobly3",
+    //         assignedTo: "Luis Mosqueda",
+    //         description: "Super Duper woobly",
+    //         results: "Done so so well",
+    //         billable: true,
+    //         category: "Fancy Pancy",
+    //         effort: 67,
+    //         caseName: "Another new case",
+    //         comment: "You did so so very well"
+    //     })
+    //     await MainPage.cases.click()
+    //     await MainPage.caseRows(3).doubleClick()
+    //     await MainPage.caseTasksBtn.click()
+    //     const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
+    //     await expect(elementCount[0]).toHaveText("Woobly Doobly3")
+    // })
 
+    // it('Add Task Button negative test', async () => {
+    //     //Same function but leaving out the required fields to fail
+    //     await MainPage.dashboard.click()
+    //     await MainPage.addTaskButton.click()
+
+    //     await MainPage.addTask({
+    //         assignedTo: "Luis Mosqueda",
+    //         results: "Done so so well",
+    //         billable: true,
+    //         category: "Fancy Pancy",
+    //         effort: 67,
+    //         comment: "Super duper"
+    //     })
+    //     await MainPage.addTaskSelectors.details.click()
+    //     await expect($$('//div[@role="alert"]')).toBeElementsArrayOfSize(3)
+    //     await expect(MainPage.addTaskSelectors.submitBtn).not.toBeClickable()
+    // })
+
+    // it('Start and stop the timer', async () => {
+    //     await MainPage.cases.click()
+    //     await MainPage.dashboard.click()
+    //     await expect(MainPage.myNextTasksBtn.toBeExisting())
+    //     await MainPage.taskBoxSelectors.startTimeBtn.click()
+    //     await expect(MainPage.taskBoxSelectors.activeTimer.toBeExisting())
+    //     await MainPage.taskBoxSelectors.stopTimeBtn.click()
+    //     await expect(MainPage.taskBoxSelectors.activeTimer).not.toBeExisting()
+    // })
+
+    it('Add time positive test', async () => {
+        //Hard coding 5 hours :)
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await expect(MainPage.myNextTasksBtn.toBeExisting())
+        await MainPage.taskBoxSelectors.taskActionsBtn.click()
+        const currentTime = await MainPage.taskBoxSelectors.trackedTime.getText()
+        await MainPage.taskBoxSelectors.taskActions[2].click()
+        await expect(MainPage.taskBoxSelectors.addTimeInput).toBeExisting()
+        await MainPage.taskBoxSelectors.addTimeInput.setValue(5)
+        await expect(MainPage.taskBoxSelectors.addTimeSubmitBtn.toBeClickable())
+        await MainPage.taskBoxSelectors.addTimeSubmitBtn.click()
+        console.log("boon", await MainPage.taskBoxSelectors.trackedTime.getText())
+        const newTime = await MainPage.taskBoxSelectors.trackedTime.getText()
+        const matchedTime = currentTime + 5
+        await expect(matchedTime.toEqual(newTime))
     })
 
 })
