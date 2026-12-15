@@ -276,10 +276,11 @@ describe('My Next Tasks', () => {
         await MainPage.taskBoxSelectors.addTimeInput.setValue(5)
         await expect(MainPage.taskBoxSelectors.addTimeSubmitBtn.toBeClickable())
         await MainPage.taskBoxSelectors.addTimeSubmitBtn.click()
-        console.log("boon", await MainPage.taskBoxSelectors.trackedTime.getText())
         const newTime = await MainPage.taskBoxSelectors.trackedTime.getText()
+        console.log("boon", currentTime)
+        console.log("boon", newTime)
         const matchedTime = currentTime + 5
-        await expect(matchedTime.toEqual(newTime))
+        await expect(matchedTime).toEqual(newTime)
     })
 
 })
