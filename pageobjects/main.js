@@ -116,115 +116,62 @@ class MainPage {
         return $('//div[@style="width: auto; min-height: 0px; scrollbar-width: thin;"]/span')
     }
 
-    //Selectors for Case Filter button
-    get mainFilterButton () {
-        return $('//button[@data-testid="cases-page-filters-button"]')
-    }
-
-    get filtersMenuOpen () {
-        return $('(//div[contains(@class, "fui-PopoverSurface ___198gcsu")])')
-    }
-
-    filterCategories (x) {
-        //this function will select the categories 1-4 in the filter menu
-        return $(`//div[@class="fui-Accordion"]/div[${x}]`)
-    }
-
-    get filterOverflow () {
-        return $('//button[@data-testid="cases-page-overflow-menu-trigger"]')
-    }
-
-    get filterOverflowOpen () {
-        return $(`//div[@role="presentation"]`);
-    }
-
-    get filterTagCount () {
-        return $$('//div[@aria-label="TagGroup example with dismissible Tags"]/button');
-    }
-    
-    get filterTags () {
-        return $('//div[@aria-label="TagGroup example with dismissible Tags"]');
-    }
-
-    get firstFilterTag () {
-        return $('//div[@aria-label="TagGroup example with dismissible Tags"]/button[1]')
-    }
-
-    get filterDropwdownOpen () {
-        return $(`//div[@class="fui-AccordionItem"]//button[@aria-expanded="true"]`)
-    }
-
-    get filterDropdownsClosed () {
-        return $$(`//div[@class="fui-AccordionItem"]//button[@aria-expanded="false"]`)
-    }
-
-    get clearAllFiltersButton () {
-        return $('//button[@data-testid="case-filter-clear-filters-button"]')
-    }
-
-    get closeFiltersBtn () {
-        return $('//button[@data-testid="case-filter-close-button"]')
-    }
-
-    filterDropdownOptions (x) {
-        return $(`(//div[contains(@class, "fui-AccordionPanel")]//div[contains(@class, "f1qebnn6")])[${x}]`)
-    }
-
-    getFilterName = async (filter) => {
-        //This function will return the name of the filter you enter as arguments. Text must match exactly
-       for (let x = 1; x <= 4; x++) {
-
-        await $(`(//div[@class="fui-Accordion"]/div[${x}])`).click();
-
-        const filters = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//div[contains(@class, "___xc6l230") and contains(@class, "f1e2251h")]/div)`)
-
-            for (let i = 0; i < filters.length; i++) {
-
-            const currentText = await filters[i].getText();
-            const name = currentText.split('\n').pop().trim();
-            
-            if (name === filter) {
-                return name;
-            }
-            }
+    recentCasesDropdownTest = async () => {
+        //test the recent cases dropdown to ensure it opens and closes correctly
+        //and that most recent cases are displayed in the correct order 
+        //and that the cases you click are displayed
+        await this.recentCasesButton.click();
+        await expect(this.recentCasesOpen).toBeExisting();
+        for (let i = 2; i <= 7; i++) {
+            await this.cases.click();
+            await this.caseRows(i).doubleClick();
+            const name = await this.caseName().getValue();
+            const mostRecentCase = await this.recentCases(1).getText();
+            await expect(name).toEqual(mostRecentCase);
         }
-    return null
+        for (let i = 1; i <= 4; i++) {
+            await this.recentCases(i).click();
+            const recentCase = await this.recentCases(1).getText();
+            const name = await this.caseName().getValue();
+            await expect(recentCase).toEqual(name);
+            await this.recentCases(i+1).click();
+        }
+        await this.recentCasesButton.click();
+        await expect(this.recentCasesOpen).not.toBeExisting();
+        return true
     }
 
-    filterCase = async (caseName, ...filters) => {
-       //This function takes The case name and as many filters as you want as arguments. Text must match exactly and case name must be first
-       //Enter null as the first argument to only apply filters without specifying a case
-    for (let y = 0; y < filters.length; y++) {
-
-
-       for (let x = 1; x <= 4; x++) {
-
-
-           await $(`(//div[@class="fui-Accordion"]/div[${x}])`).click();
-
-
-           const filterOptions = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//div[contains(@class, "___xc6l230") and contains(@class, "f1e2251h")]/div)`)
-           const filterButtons = await $$(`(//div[@class="fui-Accordion"]/div[${x}]//button)`)
-
-
-           for (let i = 0; i < filterOptions.length; i++) {
-
-
-               const currentText = await filterOptions[i].getText()
-
-
-               if (currentText.includes(filters[y])) {
-                   await filterButtons[i + 1].click()
-               }
-           }
-       }
+    collapseExpandTest = async () => {
+        //Open main page and confirm the nav bar can be collapsed and expanded
+        await expect(this.collapseButton).toBeDisplayed();
+        await this.collapseButton.click();
+        await expect(this.expandButton).toBeExisting();
+        await this.expandButton.click();
+        await expect(this.collapseButton).toBeExisting();
+        return true
     }
-    if (caseName !== null) {
-       return caseName
+
+    clickEachNavBarButton = async () => {
+        await this.dashboard.click();
+        await expect(this.myNextTasks).toBeExisting();
+        await expect(this.myNextTasks).toHaveText(expect.stringContaining('My Next Tasks'));
+        await this.cases.click();
+        await expect(this.casesHeader).toBeExisting();
+        await expect(this.casesHeader).toHaveText(expect.stringContaining('Cases'));
+        await this.clients.click();
+        await expect(this.clientsHeader).toBeExisting();
+        await expect(this.clientsHeader).toHaveText(expect.stringContaining('Clients / 3rd Parties'));
+        await this.templates.click();
+        await expect(this.templatesHeader).toBeExisting();
+        await expect(this.templatesHeader).toHaveText(expect.stringContaining('Templates'));
+        await this.insights.click();
+        await expect(this.insightsHeader).toBeExisting();
+        await expect(this.insightsHeader).toHaveText(expect.stringContaining('Insights'));
+        await this.settings.click();
+        await expect(this.settingsHeader).toBeExisting();
+        await expect(this.settingsHeader).toHaveText(expect.stringContaining('Account Settings'));
+        return true
     }
-}
-
-
 
 }
 

@@ -15,7 +15,8 @@ class MyTasks {
             addTimeInput: $('//input[@data-testid="add-timeentry-fortask-hours-input"]'),
             addTimeSubmitBtn: $('//button[@data-testid="add-timeentry-fortask-submit-button"]'),
             trackedTime: $('//span[@data-testid="timerbar-total-time"]'),
-            tasksElementList: $('//div[contains(@class, "___xw8ayb0 f1e2251h")]'),
+            tasksElementList: $$('//div[contains(@class, "___xw8ayb0 f1e2251h")]/div'),
+            addTimeErrorMessage: $('//div[@role="alert"]')
 
         }
     }
@@ -62,7 +63,7 @@ class MyTasks {
             assignedToDropdown: $('//button[@data-testid="user-filter-menu"]'),
             caseFilterDropdown: $('//button[@data-testid="case-filter-menu"]'),
             description: $('//textarea[@data-testid="task-dialog-textarea"]'),
-            title: $('//input[@placeholder="Enter Task Title"]'),
+            title: $('//input[@data-testid="editable-label-title"]'),
             results: $('//textarea[@data-testid="task-dialog-results"]'),
             billable: $('//input[@name="billable"]'),
             deadline: $('//input[@data-testid="task-dialog-datepicker"]'),
@@ -71,7 +72,8 @@ class MyTasks {
             discussion: $('//button[@value="Discussion"]'),
             details: $('//button[@value="Details"]'),
             comment: $('//textarea[@data-testid="case-note-input"]'),
-            submitBtn: $('//button[@data-testid="task-dialog-save-button"]')
+            submitBtn: $('//button[@data-testid="task-dialog-save-button"]'),
+            editTitleBtn: $('//button[@data-testid="editable-label-edit-button-title"]')
         }
     }
 
@@ -104,8 +106,120 @@ class MyTasks {
         return result
     }
 
-    
     addTask = async (task) => {
+        const {
+            title = "",
+            assignedTo,
+            description = "",
+            results = "",
+            billable = false,
+            deadline = "",
+            category = "",
+            effort = 0,
+            caseName,
+            comment = ""
+        } = task;
+        //open add task window
+        await MainPage.dashboard.click()
+        await this.addTaskButton.click()
+
+        //title
+        await this.addTaskSelectors.title.setValue(title)
+        
+        //assignedTo
+        const values = await this.getDropdownContents(this.addTaskSelectors.assignedToDropdown)
+        const assignedUser = await this.getNameFromArray(assignedTo, values)
+
+        await this.addTaskSelectors.assignedToDropdown.click();
+
+        const listboxId = await this.addTaskSelectors.assignedToDropdown.getAttribute('aria-controls');
+        const listbox = await $(`#${listboxId}`);
+        const options = await listbox.$$('[role="option"]');
+        
+        if (!assignedUser) {
+                throw new Error(`Could not find assigned user: ${assignedTo}`)
+            }
+        for (let i = 0; i < options.length; i++) {
+            const optionText = await options[i].getText()
+            
+            if (optionText.includes(assignedUser)) {
+                await options[i].click()
+                break
+            }
+            }
+        await expect(this.addTaskSelectors.assignedToDropdown).toHaveText(assignedTo)
+
+        //description
+        await this.addTaskSelectors.description.setValue(description)
+        //results
+        await this.addTaskSelectors.results.setValue(results)
+        //billable
+        if (billable) {
+            await this.addTaskSelectors.billable.click()
+            await expect(this.addTaskSelectors.billable).toBeSelected()
+        }
+        //deadline
+        if (deadline) {
+        await this.addTaskSelectors.deadline.click()
+        }
+        //category
+        await this.addTaskSelectors.category.setValue(category)
+        //effort
+        await this.addTaskSelectors.effort.setValue(effort)
+        //Case name
+        // Case name
+        if (caseName) {
+            const values2 = await this.getDropdownContents(this.addTaskSelectors.caseFilterDropdown)
+            const assignedCase = await this.getNameFromArray(caseName, values2)
+
+            if (!assignedCase) {
+                throw new Error(`Could not find case: ${caseName}`)
+            }
+
+        await this.addTaskSelectors.caseFilterDropdown.click()
+
+        const listboxId2 = await this.addTaskSelectors.caseFilterDropdown.getAttribute('aria-controls');
+        const listbox2 = await $(`#${listboxId2}`);
+        const options2 = await listbox2.$$('[role="option"]');
+        for (let i = 0; i < options2.length; i++) {
+            const optionText2 = await options2[i].getText()
+            
+            if (optionText2.includes(assignedCase)){
+                await options2[i].click()
+                break
+            }
+            }
+        
+        await expect(this.addTaskSelectors.caseFilterDropdown).toHaveText(caseName)
+        }
+        
+        //comment
+        await this.addTaskSelectors.discussion.click()
+        await this.addTaskSelectors.comment.setValue(comment)
+
+        //submit and add task
+        await this.addTaskSelectors.submitBtn.click()
+
+        //verification
+        await MainPage.cases.click()
+        let caseCount = await $$('//div[@role="row"]')
+        
+        const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
+        for (let y = 1; y < caseCount.length; y++) {
+            const name = await elementCount[0 + (6 * (y - 1))].getText()
+
+            if (name === caseName) {
+                await MainPage.caseRows(y + 1).doubleClick()
+                await this.caseTasksBtn.click()
+                const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
+                await expect(elementCount[0]).toHaveText(title)
+                break
+            }
+        }
+        return true
+    }
+
+    addTaskNegative = async (task) => {
         const {
             title = "",
             assignedTo,
@@ -197,76 +311,42 @@ class MyTasks {
         await this.addTaskSelectors.discussion.click()
         await this.addTaskSelectors.comment.setValue(comment)
 
-        //submit and add task
-        await this.addTaskSelectors.submitBtn.click()
-
         //verification
-        await MainPage.cases.click()
-        let caseCount = await $$('//div[@role="row"]')
-        
-        const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
-
-        for (let y = 1; y < caseCount.length; y++) {
-            const name = await elementCount[0 + (6 * (y - 1))].getText()
-
-            if (name === caseName) {
-                await MainPage.caseRows(y + 1).doubleClick()
-                await this.caseTasksBtn.click()
-                const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
-                await expect(elementCount[0]).toHaveText(title)
-            }
-        }
-        return true
+        await this.addTaskSelectors.details.click()
     }
 
     addTime = async (time) => {
-        await this.cases.click()
-                await this.dashboard.click()
-                await expect(this.myNextTasksBtn.toBeExisting())
-                await browser.refresh()
-                await this.taskBoxSelectors.taskActionsBtn.click()
-                await browser.waitUntil(
-                    async () => await this.taskBoxSelectors.tasksElementList.isExisting(),
-                    {
-                        timeout: 10000,
-                        interval: 500,
-                        timeoutMsg: "Task list did not appear"
-                    })
-                await browser.waitUntil(
-                    async () => {
-                        const time = await this.taskBoxSelectors.trackedTime.getText();
-                        return !time.includes("0.00");
-                    },
-                    {
-                        timeout: 10000,
-                        interval: 500
-                    })
-                const currentTime = Number((await this.taskBoxSelectors.trackedTime.getText()).replace(" hrs", ""))
-                await this.taskBoxSelectors.taskActions[2].click()
-                await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
-                await this.taskBoxSelectors.addTimeInput.setValue(5)
-                await expect(this.taskBoxSelectors.addTimeSubmitBtn.toBeClickable())
-                await this.taskBoxSelectors.addTimeSubmitBtn.click()
-                await this.taskBoxSelectors.trackedTime.waitUntil(
-                    async () => {
-                        const time = Number(
-                            (await this.taskBoxSelectors.trackedTime.getText()).replace(" hrs", "")
-                        );
-                        return time !== currentTime;
-                    },
-                    {
-                        timeout: 10000,
-                        interval: 500
-                    }
-                )
-                await browser.refresh()
-                const newTime = Number((await this.taskBoxSelectors.trackedTime.getText()).replace(" hrs", ""))
-                console.log("Old boon", currentTime)
-                console.log("New boon", newTime)
-                const matchedTime = Number(currentTime) + 5
-                console.log("Matched boon", matchedTime)
-                await expect(matchedTime).toEqual(newTime)
+        //this function only works with numbers as arguments
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await expect(this.myNextTasksBtn.toBeExisting())
+        await this.taskBoxSelectors.taskActionsBtn.click()
+        const currentTime = Number((await this.taskBoxSelectors.trackedTime.getText()).replace(" hrs", ""))
+        await this.taskBoxSelectors.taskActions[2].click()
+        await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
+        await this.taskBoxSelectors.addTimeInput.setValue(time)
+        await expect(this.taskBoxSelectors.addTimeSubmitBtn.toBeClickable())
+        await this.taskBoxSelectors.addTimeSubmitBtn.click()
+        await browser.pause(1000)// This browser pause is NECESSARY!!!! element does not load otherwise pls forgive me using it
+        const rawNewTime = await this.taskBoxSelectors.trackedTime.getText()
+        const newTime = Number(rawNewTime.replace(" hrs", ""))
+        const matchedTime = Number(currentTime) + (time)
+        await expect(matchedTime).toEqual(newTime)
+        return true
     }
+
+    addTimeNegative = async (invalidTime) => {
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await expect(this.myNextTasksBtn.toBeExisting())
+        await this.taskBoxSelectors.taskActionsBtn.click()
+        await this.taskBoxSelectors.taskActions[2].click()
+        await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
+        await this.taskBoxSelectors.addTimeInput.setValue(invalidTime)
+        await expect(this.taskBoxSelectors.addTimeErrorMessage).toBeExisting()
+        return true
+    }
+        
 
     dropdownTestFunc = async () => {
                 await MainPage.dashboard.click();
@@ -280,20 +360,20 @@ class MyTasks {
 
     filterFunc = async (filterSelector) => {
         await filterSelector.click()
+            const listboxId = await filterSelector.getAttribute('aria-controls')
+            const listbox = await $(`#${listboxId}`)
+            const options = await listbox.$$('[role="option"]')
+            await filterSelector.click()
+                
+            for (let i = 0; i < options.length; i++) {
+                await filterSelector.click()
                 const listboxId = await filterSelector.getAttribute('aria-controls')
                 const listbox = await $(`#${listboxId}`)
-                const options = await listbox.$$('[role="option"]')
-                await filterSelector.click()
-                
-                for (let i = 0; i < options.length; i++) {
-                    await filterSelector.click()
-                    const listboxId = await filterSelector.getAttribute('aria-controls')
-                    const listbox = await $(`#${listboxId}`)
-                    const currentOptions = await listbox.$$('[role="option"]')
-                    await currentOptions[i].click()
-                    await expect(currentOptions[i]).toHaveAttribute('aria-selected', 'true')
-                    }
-                return true
+                const currentOptions = await listbox.$$('[role="option"]')
+                await currentOptions[i].click()
+                await expect(currentOptions[i]).toHaveAttribute('aria-selected', 'true')
+                }
+            return true
     }
 
     infoButtonFunc = async () => {
@@ -305,51 +385,51 @@ class MyTasks {
 
     countAllTasksFunc = async (username) => {
         // You can only the user that you are logged in as as a parameter otherwise this will not work
-                let myOpenTasks = 0
-                await MainPage.cases.click()
-                const caseCount = await $$('//div[@role="row"]')
-        
-                for (let i = 2; i < caseCount.length; i++) {
-                    await MainPage.cases.click();
-                    await MainPage.caseRows(i).doubleClick();
-                    await this.caseTasksBtn.click();
-                    let previousCount = -1;
-                    let currentCount = 0;
-                    await browser.waitUntil(async () => {
-                        currentCount = (await $$('//div[@role="row"]')).length;
-                        if (currentCount === previousCount) {
-                            return true;
-                        }
-                        previousCount = currentCount;
-                        return false;
-                    }, {
-                        timeout: 5000,
-                        interval: 1500,
-                        timeoutMsg: 'Task list did not stabilize'
-                    });
-        
-                    let taskCount = await $$('//div[@role="row"]')
-        
-                    if (taskCount.length > 1) {
-                        const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]');
-        
-                        for (let y = 1; y < taskCount.length; y++) {
-                            const status = await elementCount[2 + (8 * (y - 1))].getText()
-                            const name = await elementCount[5 + (8 * (y - 1))].getText()
-        
-                            if (status === "Open" && name === username) {
-                                myOpenTasks += 1
-                            }
-                        }
+        let myOpenTasks = 0
+        await MainPage.cases.click()
+        const caseCount = await $$('//div[@role="row"]')
+
+        for (let i = 2; i < caseCount.length; i++) {
+            await MainPage.cases.click();
+            await MainPage.caseRows(i).doubleClick();
+            await this.caseTasksBtn.click();
+            let previousCount = -1;
+            let currentCount = 0;
+            await browser.waitUntil(async () => {
+                currentCount = (await $$('//div[@role="row"]')).length;
+                if (currentCount === previousCount) {
+                    return true;
+                }
+                previousCount = currentCount;
+                return false;
+            }, {
+                timeout: 5000,
+                interval: 1500,
+                timeoutMsg: 'Task list did not stabilize'
+            });
+
+            let taskCount = await $$('//div[@role="row"]')
+
+            if (taskCount.length > 1) {
+                const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]');
+
+                for (let y = 1; y < taskCount.length; y++) {
+                    const status = await elementCount[2 + (8 * (y - 1))].getText()
+                    const name = await elementCount[5 + (8 * (y - 1))].getText()
+
+                    if (status === "Open" && name === username) {
+                        myOpenTasks += 1
                     }
                 }
-                await MainPage.dashboard.click()
-                await this.allMyTasksBtn.click()
-                const first = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
-                await first[0].waitForExist({timeout: 5000})
-                const allMyTasks = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
-                await expect(myOpenTasks).toEqual(allMyTasks.length)
-                return true
+            }
+        }
+        await MainPage.dashboard.click()
+        await this.allMyTasksBtn.click()
+        const first = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
+        await first[0].waitForExist({timeout: 5000})
+        const allMyTasks = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
+        await expect(myOpenTasks).toEqual(allMyTasks.length)
+        return true
     }
 
     countNextTasksFunc = async (username) => {
@@ -386,7 +466,6 @@ class MyTasks {
                     const status = await elementCount[2 + (8 * (y - 1))].getText()
                     const name = await elementCount[5 + (8 * (y - 1))].getText()
                     const milestone = await elementCount[4 + (8 * (y - 1))].getText()
-                    console.log(`Milestone text: ${milestone}`)
 
                     if (status === "Open" && name === username && milestone !== "") {
                         myOpenTasks += 1
@@ -400,6 +479,80 @@ class MyTasks {
         await tasksElements[0].waitForExist({timeout: 5000})
         const allMyTasks = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
         await expect(myOpenTasks).toEqual(allMyTasks.length)
+        return true
+    }
+
+    timerStartStop = async () => {
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await expect(this.myNextTasksBtn.toBeExisting())
+        await this.taskBoxSelectors.startTimeBtn.click()
+        await expect(this.taskBoxSelectors.activeTimer.toBeExisting())
+        await this.taskBoxSelectors.stopTimeBtn.click()
+        await expect(this.taskBoxSelectors.activeTimer).not.toBeExisting()
+        return true
+    }
+
+    editTask = async (task) => {
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await expect(this.myNextTasksBtn).toBeExisting()
+        await this.taskBoxSelectors.taskActionsBtn.click()
+        await this.taskBoxSelectors.taskActions[3].click()
+        const {
+            title,
+            description,
+            results,
+            billable,
+            deadline,
+            category,
+            effort,
+            comment
+        } = task;
+
+        //title
+        if (title !== undefined) {await this.addTaskSelectors.title.setValue(title)}
+        //description
+        if (description !== undefined) {await this.addTaskSelectors.description.setValue(description)}
+        //results
+        if (results !== undefined) {await this.addTaskSelectors.results.setValue(results)}
+        //billable
+        if (billable) {
+            await this.addTaskSelectors.billable.click()
+            await expect(this.addTaskSelectors.billable).toBeSelected()
+        }
+        //deadline
+        if (deadline) {
+        await this.addTaskSelectors.deadline.click()
+        }
+        //category
+        if (category !== undefined) {await this.addTaskSelectors.category.setValue(category)}
+        //effort
+        if (effort !== undefined) {await this.addTaskSelectors.effort.setValue(effort)}       
+        //comment
+        if (comment !== undefined) {
+            await this.addTaskSelectors.discussion.click()
+            await this.addTaskSelectors.comment.setValue(comment)
+        }
+        //submit 
+        await expect(this.addTaskSelectors.submitBtn.isClickable())
+        await this.addTaskSelectors.submitBtn.click()
+        //verification pending datatest-id from bryce
+        // await MainPage.dashboard.click()
+        // let taskCount = await this.taskBoxSelectors.tasksElementList
+        
+        // const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
+        // for (let y = 0; y < taskCount.length; y++) {
+        //     const name = await elementCount[0 + (6 * (y - 1))].getText()
+
+        //     if (name === caseName) {
+                
+        //         await this.caseTasksBtn.click()
+        //         const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
+        //         await expect(elementCount[0]).toHaveText(title)
+        //         break
+        //     }
+        // }
         return true
     }
 
