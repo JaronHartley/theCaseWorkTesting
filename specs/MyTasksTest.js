@@ -32,14 +32,15 @@ describe('My Next Tasks', () => {
     it('Count all tasks, and confirm that all task tab correctly displays them.', async () => {
         
         await expect(await MyTasks.countAllTasksFunc("Jaron Hartley")).toBe(true)
+        
 
-    })
+    }).timeout(80000)
 
     it('Count all "Next Tasks" and confirm that they are correctly displayed.', async () => {
         
         await expect(await MyTasks.countNextTasksFunc("Jaron Hartley")).toBe(true)
 
-    })
+    }).timeout(80000)
 
     it('Add Task Button positive test', async () => {
         

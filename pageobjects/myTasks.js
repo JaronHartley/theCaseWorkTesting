@@ -7,17 +7,18 @@ class MyTasks {
 
     get taskBoxSelectors () {
         return {
-            startTimeBtn: $('//button[@data-testid="timerbar-start-timer-button"]'),
+            startTimeBtn: $$('//button[@data-testid="timerbar-start-timer-button"]'),
             stopTimeBtn: $('//button[@data-testid="timerbar-stop-timer-button"]'),
             activeTimer: $('//button[@data-testid="menu-active-time-entry-button"]'),
             taskActionsBtn: $$('//button[@data-testid="task-actions-menu-trigger"]'),
             taskActions: $$('//div[@role="menuitem"]'),
             addTimeInput: $('//input[@data-testid="add-timeentry-fortask-hours-input"]'),
             addTimeSubmitBtn: $('//button[@data-testid="add-timeentry-fortask-submit-button"]'),
-            trackedTime: $('//span[@data-testid="timerbar-total-time"]'),
+            trackedTime: $$('//span[@data-testid="timerbar-total-time"]'),
             tasksElementList: $$('//div[contains(@class, "___xw8ayb0 f1e2251h")]/div'),
             addTimeErrorMessage: $('//div[@role="alert"]'),
-            taskTitle: $$('//span[contains(@data-testid, "task-control-title")]')
+            taskTitle: $$('//span[contains(@data-testid, "task-control-title")]'),
+            cancelAddTime: $('//button[@data-testid="add-timeentry-fortask-cancel-button"]')
 
         }
     }
@@ -74,7 +75,9 @@ class MyTasks {
             details: $('//button[@value="Details"]'),
             comment: $('//textarea[@data-testid="case-note-input"]'),
             submitBtn: $('//button[@data-testid="task-dialog-save-button"]'),
-            editTitleBtn: $('//button[@data-testid="editable-label-edit-button-title"]')
+            editTitleBtn: $('//button[@data-testid="editable-label-edit-button-title"]'),
+            cancelBtn: $('//button[@data-testid="task-dialog-cancel-button"]'),
+            cancelConfirm: $('//button[@data-testid="confirmation-dialog-confirm-button"]')
         }
     }
 
@@ -281,7 +284,6 @@ class MyTasks {
         //effort
         await this.addTaskSelectors.effort.setValue(effort)
         //Case name
-        // Case name
         if (caseName) {
             const values2 = await this.getDropdownContents(this.addTaskSelectors.caseFilterDropdown)
             const assignedCase = await this.getNameFromArray(caseName, values2)
@@ -314,6 +316,10 @@ class MyTasks {
 
         //verification
         await this.addTaskSelectors.details.click()
+        //Close add task box
+        await this.addTaskSelectors.cancelBtn.click()
+        await this.addTaskSelectors.cancelConfirm.click()
+
     }
 
     addTime = async (time) => {
@@ -322,14 +328,14 @@ class MyTasks {
         await MainPage.dashboard.click()
         await expect(this.myNextTasksBtn.toBeExisting())
         await this.taskBoxSelectors.taskActionsBtn[0].click()
-        const currentTime = Number((await this.taskBoxSelectors.trackedTime.getText()).replace(" hrs", ""))
+        const currentTime = Number((await this.taskBoxSelectors.trackedTime[0].getText()).replace(" hrs", ""))
         await this.taskBoxSelectors.taskActions[2].click()
         await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
         await this.taskBoxSelectors.addTimeInput.setValue(time)
         await expect(this.taskBoxSelectors.addTimeSubmitBtn.toBeClickable())
         await this.taskBoxSelectors.addTimeSubmitBtn.click()
         await browser.pause(1000)// This browser pause is NECESSARY!!!! element does not load otherwise pls forgive me using it
-        const rawNewTime = await this.taskBoxSelectors.trackedTime.getText()
+        const rawNewTime = await this.taskBoxSelectors.trackedTime[0].getText()
         const newTime = Number(rawNewTime.replace(" hrs", ""))
         const matchedTime = Number(currentTime) + (time)
         await expect(matchedTime).toEqual(newTime)
@@ -345,36 +351,38 @@ class MyTasks {
         await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
         await this.taskBoxSelectors.addTimeInput.setValue(invalidTime)
         await expect(this.taskBoxSelectors.addTimeErrorMessage).toBeExisting()
+        await this.taskBoxSelectors.cancelAddTime.click()
         return true
     }
         
 
     dropdownTestFunc = async () => {
-                await MainPage.dashboard.click();
-                await expect(MainPage.myNextTasks).toBeExisting();
-                await this.tasksCaseFilter.click();
-                await expect(this.tasksDropdownOpen).toBeExisting();
-                await this.sortButton.click();
-                await expect(this.tasksDropdownOpen).toBeExisting();  
-                return true
+        await browser.maximizeWindow()
+        await MainPage.dashboard.click()
+        await expect(MainPage.myNextTasks).toBeExisting()
+        await this.tasksCaseFilter.click()
+        await expect(this.tasksDropdownOpen).toBeExisting()
+        await this.sortButton.click()
+        await expect(this.tasksDropdownOpen).toBeExisting()
+        return true
             }     
 
     filterFunc = async (filterSelector) => {
         await filterSelector.click()
+        const listboxId = await filterSelector.getAttribute('aria-controls')
+        const listbox = await $(`#${listboxId}`)
+        const options = await listbox.$$('[role="option"]')
+        await filterSelector.click()
+            
+        for (let i = 0; i < options.length; i++) {
+            await filterSelector.click()
             const listboxId = await filterSelector.getAttribute('aria-controls')
             const listbox = await $(`#${listboxId}`)
-            const options = await listbox.$$('[role="option"]')
-            await filterSelector.click()
-                
-            for (let i = 0; i < options.length; i++) {
-                await filterSelector.click()
-                const listboxId = await filterSelector.getAttribute('aria-controls')
-                const listbox = await $(`#${listboxId}`)
-                const currentOptions = await listbox.$$('[role="option"]')
-                await currentOptions[i].click()
-                await expect(currentOptions[i]).toHaveAttribute('aria-selected', 'true')
-                }
-            return true
+            const currentOptions = await listbox.$$('[role="option"]')
+            await currentOptions[i].click()
+            await expect(currentOptions[i]).toHaveAttribute('aria-selected', 'true')
+            }
+        return true
     }
 
     infoButtonFunc = async () => {
@@ -487,7 +495,8 @@ class MyTasks {
         await MainPage.cases.click()
         await MainPage.dashboard.click()
         await expect(this.myNextTasksBtn.toBeExisting())
-        await this.taskBoxSelectors.startTimeBtn.click()
+        await browser.pause(3000)
+        await this.taskBoxSelectors.startTimeBtn[0].click()
         await expect(this.taskBoxSelectors.activeTimer.toBeExisting())
         await this.taskBoxSelectors.stopTimeBtn.click()
         await expect(this.taskBoxSelectors.activeTimer).not.toBeExisting()
@@ -568,8 +577,6 @@ class MyTasks {
             await this.taskBoxSelectors.taskActionsBtn[0].click()
             await this.taskBoxSelectors.taskActions[4].click()
             const newTaskCount = await this.taskBoxSelectors.tasksElementList.length
-            console.log("asdfasdf", taskCount)
-            console.log("asdfasdf", newTaskCount)
             await expect(newTaskCount).toEqual(taskCount - 1)
             return true
         } else {
@@ -577,7 +584,7 @@ class MyTasks {
         }
     }
 
-    completeTask = async () => {
+    closeTask = async () => {
         await MainPage.cases.click()
         await MainPage.dashboard.click()
         await browser.pause(1000)
@@ -587,8 +594,6 @@ class MyTasks {
             await this.taskBoxSelectors.taskActionsBtn[0].click()
             await this.taskBoxSelectors.taskActions[5].click()
             const newTaskCount = await this.taskBoxSelectors.tasksElementList.length
-            console.log("asdfasdf", taskCount)
-            console.log("asdfasdf", newTaskCount)
             await expect(newTaskCount).toEqual(taskCount - 1)
             return true
         } else {

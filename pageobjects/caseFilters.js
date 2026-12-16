@@ -156,10 +156,10 @@ class CaseFilters {
                 }
         } 
         //Remove filters by clicking each one
-        while (await MainPage.filterTagCount.length > 0) {
-            await MainPage.firstFilterTag.click()
+        while (await this.filterTagCount.length > 0) {
+            await this.firstFilterTag.click()
         }
-        await expect(await MainPage.filterTagCount.length).toEqual(0)
+        await expect(await this.filterTagCount.length).toEqual(0)
         return true
     }
 

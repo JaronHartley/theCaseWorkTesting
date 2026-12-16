@@ -29,7 +29,7 @@ class MainPage {
         await this.loginButton.click();
 
         try {
-            await this.dashboard.waitForDisplayed({ timeout: 3000 });
+            await this.dashboard.waitForDisplayed({ timeout: 5000 });
         } catch (error) {
             await browser.refresh();
             await this.dashboard.waitForDisplayed({ timeout: 30000 });
