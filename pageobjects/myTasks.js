@@ -1,4 +1,4 @@
-import { $ } from '@wdio/globals'
+import { $, $$ } from '@wdio/globals'
 import { browser } from '@wdio/globals'
 import MainPage from '../pageobjects/main.js';
 
@@ -10,13 +10,14 @@ class MyTasks {
             startTimeBtn: $('//button[@data-testid="timerbar-start-timer-button"]'),
             stopTimeBtn: $('//button[@data-testid="timerbar-stop-timer-button"]'),
             activeTimer: $('//button[@data-testid="menu-active-time-entry-button"]'),
-            taskActionsBtn: $('//button[@data-testid="task-actions-menu-trigger"]'),
+            taskActionsBtn: $$('//button[@data-testid="task-actions-menu-trigger"]'),
             taskActions: $$('//div[@role="menuitem"]'),
             addTimeInput: $('//input[@data-testid="add-timeentry-fortask-hours-input"]'),
             addTimeSubmitBtn: $('//button[@data-testid="add-timeentry-fortask-submit-button"]'),
             trackedTime: $('//span[@data-testid="timerbar-total-time"]'),
             tasksElementList: $$('//div[contains(@class, "___xw8ayb0 f1e2251h")]/div'),
-            addTimeErrorMessage: $('//div[@role="alert"]')
+            addTimeErrorMessage: $('//div[@role="alert"]'),
+            taskTitle: $$('//span[contains(@data-testid, "task-control-title")]')
 
         }
     }
@@ -320,7 +321,7 @@ class MyTasks {
         await MainPage.cases.click()
         await MainPage.dashboard.click()
         await expect(this.myNextTasksBtn.toBeExisting())
-        await this.taskBoxSelectors.taskActionsBtn.click()
+        await this.taskBoxSelectors.taskActionsBtn[0].click()
         const currentTime = Number((await this.taskBoxSelectors.trackedTime.getText()).replace(" hrs", ""))
         await this.taskBoxSelectors.taskActions[2].click()
         await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
@@ -339,7 +340,7 @@ class MyTasks {
         await MainPage.cases.click()
         await MainPage.dashboard.click()
         await expect(this.myNextTasksBtn.toBeExisting())
-        await this.taskBoxSelectors.taskActionsBtn.click()
+        await this.taskBoxSelectors.taskActionsBtn[0].click()
         await this.taskBoxSelectors.taskActions[2].click()
         await expect(this.taskBoxSelectors.addTimeInput).toBeExisting()
         await this.taskBoxSelectors.addTimeInput.setValue(invalidTime)
@@ -497,7 +498,7 @@ class MyTasks {
         await MainPage.cases.click()
         await MainPage.dashboard.click()
         await expect(this.myNextTasksBtn).toBeExisting()
-        await this.taskBoxSelectors.taskActionsBtn.click()
+        await this.taskBoxSelectors.taskActionsBtn[0].click()
         await this.taskBoxSelectors.taskActions[3].click()
         const {
             title,
@@ -513,13 +514,18 @@ class MyTasks {
         //title
         if (title !== undefined) {await this.addTaskSelectors.title.setValue(title)}
         //description
-        if (description !== undefined) {await this.addTaskSelectors.description.setValue(description)}
+        if (description !== undefined) {
+            await this.addTaskSelectors.description.clearValue()
+            await this.addTaskSelectors.description.setValue(description)
+        }
         //results
         if (results !== undefined) {await this.addTaskSelectors.results.setValue(results)}
         //billable
         if (billable) {
+            if (!await this.addTaskSelectors.billable.isSelected()) {
             await this.addTaskSelectors.billable.click()
             await expect(this.addTaskSelectors.billable).toBeSelected()
+            }
         }
         //deadline
         if (deadline) {
@@ -537,23 +543,57 @@ class MyTasks {
         //submit 
         await expect(this.addTaskSelectors.submitBtn.isClickable())
         await this.addTaskSelectors.submitBtn.click()
-        //verification pending datatest-id from bryce
-        // await MainPage.dashboard.click()
-        // let taskCount = await this.taskBoxSelectors.tasksElementList
-        
-        // const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
-        // for (let y = 0; y < taskCount.length; y++) {
-        //     const name = await elementCount[0 + (6 * (y - 1))].getText()
-
-        //     if (name === caseName) {
-                
-        //         await this.caseTasksBtn.click()
-        //         const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
-        //         await expect(elementCount[0]).toHaveText(title)
-        //         break
-        //     }
-        // }
+        //verification 
+        await MainPage.dashboard.click()
+        for (let i = 0; i < 2; i++) {
+            if (i = 0) { await this.myNextTasksBtn.click()}
+            if (i = 1) {await this.allMyTasksBtn.click()}
+            let taskCount = await this.taskBoxSelectors.tasksElementList
+            
+            const elementCount = await this.taskBoxSelectors.taskTitle
+            for (let y = 0; y < taskCount.length; y++) {
+                await expect(elementCount[y]).toHaveText(title)
+            }
+        }
         return true
+    }
+
+    completeTask = async () => {
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await browser.pause(1000)
+        const taskCount = await this.taskBoxSelectors.tasksElementList.length
+            //This pause is also essential tasks just do not load immediately
+        if (taskCount >= 1) {
+            await this.taskBoxSelectors.taskActionsBtn[0].click()
+            await this.taskBoxSelectors.taskActions[4].click()
+            const newTaskCount = await this.taskBoxSelectors.tasksElementList.length
+            console.log("asdfasdf", taskCount)
+            console.log("asdfasdf", newTaskCount)
+            await expect(newTaskCount).toEqual(taskCount - 1)
+            return true
+        } else {
+            return "No tasks to complete"
+        }
+    }
+
+    completeTask = async () => {
+        await MainPage.cases.click()
+        await MainPage.dashboard.click()
+        await browser.pause(1000)
+        const taskCount = await this.taskBoxSelectors.tasksElementList.length
+            //This pause is also essential tasks just do not load immediately
+        if (taskCount >= 1) {
+            await this.taskBoxSelectors.taskActionsBtn[0].click()
+            await this.taskBoxSelectors.taskActions[5].click()
+            const newTaskCount = await this.taskBoxSelectors.tasksElementList.length
+            console.log("asdfasdf", taskCount)
+            console.log("asdfasdf", newTaskCount)
+            await expect(newTaskCount).toEqual(taskCount - 1)
+            return true
+        } else {
+            return "No tasks to close"
+        }
     }
 
 
