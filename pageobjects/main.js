@@ -10,12 +10,9 @@ class MainPage {
     }
 
 //login 
-    get usernameBox () {
-        return $('//input[@name="username"]')
-    }
-
-    get passwordBox () {
-        return $('//input[@name="password"]')
+    loginBoxes (x) {
+        // use "username" and "password" as arguements
+        return $(`//input[@name="${x}"]`)
     }
 
     get loginButton () {
@@ -24,30 +21,32 @@ class MainPage {
 
 
     async login (user, pass) {
-        await this.usernameBox.setValue(user);
-        await this.passwordBox.setValue(pass);
-        await this.loginButton.click();
+        await browser.maximizeWindow()
+        await this.loginBoxes("username").setValue(user)
+        await this.loginBoxes("password").setValue(pass)
+        await this.loginButton.click()
 
         try {
-            await this.dashboard.waitForDisplayed({ timeout: 5000 });
+            await this.navBarButtonSelectors("/").waitForDisplayed({ timeout: 5000 });
         } catch (error) {
             await browser.refresh();
-            await this.dashboard.waitForDisplayed({ timeout: 30000 });
+            await this.navBarButtonSelectors("/").waitForDisplayed({ timeout: 30000 });
     }
-}
+        
+    }
 //selectors for NavBar test
 
-    get collapseButton () {
-        return $('//button[@aria-label="Collapse navigation"]')
+    expandCollapseSelectors (x) {
+        // Collapse = "Collapse", expand = "Expand"
+        return $(`//button[@aria-label="${x} navigation"]`)
     }
 
-    get dashboard () {
-        return $('//button[@value="/"]')
+    navBarButtonSelectors (x) {
+        // dashboard = "/", cases = "/cases", templates = "/templates", insights = "/insights"
+        return $(`//button[@value="${x}"]`)
     }
 
-    get cases () {
-        return $('//button[@value="/cases"]')
-    }
+    
 
     get recentCasesButton () {
         return $('//button[@data-testid="vert-nav-recent-cases"]')
@@ -57,24 +56,12 @@ class MainPage {
         return $('//button[@data-testid="vert-nav-clients-parties"]')
     }
 
-    get templates () {
-        return $('//button[@value="/templates"]')
-    }
-
-    get insights () {
-        return $('//button[@value="/insights"]')
-    }
-
     get settings () {
         return $('//button[@data-testid="vert-nav-account-settings"]')
     }
 
     get recentCasesOpen () {
         return $('//div[@class="fui-NavSubItemGroup"]')
-    }
-
-    get expandButton () {
-        return $('//button[@aria-label="Expand navigation"]')
     }
 
     recentCases (x) {
@@ -96,7 +83,7 @@ class MainPage {
         return $(`//div[@style="height: auto; max-height: calc(-4rem + 50vh); scrollbar-width: thin; background-color: var(--colorNeutralCardBackground); border-radius: 10px;"]`)
     }
 
-    get casesHeader () { 
+    get casesAndInsightsHeader () { 
         return $('//div[@style="scrollbar-width: thin; overflow-x: clip;"]')
     }
 
@@ -106,10 +93,6 @@ class MainPage {
 
     get templatesHeader () {
         return $('//div[@style="scrollbar-width: thin; flex: 1 1 auto;"]/span')
-    }
-
-    get insightsHeader () {
-        return $('//div[@style="scrollbar-width: thin; overflow-x: clip;"]')
     }
 
     get settingsHeader () {
@@ -123,7 +106,7 @@ class MainPage {
         await this.recentCasesButton.click();
         await expect(this.recentCasesOpen).toBeExisting();
         for (let i = 2; i <= 7; i++) {
-            await this.cases.click();
+            await this.navBarButtonSelectors("/cases").click();
             await this.caseRows(i).doubleClick();
             const name = await this.caseName().getValue();
             const mostRecentCase = await this.recentCases(1).getText();
@@ -143,30 +126,30 @@ class MainPage {
 
     collapseExpandTest = async () => {
         //Open main page and confirm the nav bar can be collapsed and expanded
-        await expect(this.collapseButton).toBeDisplayed();
-        await this.collapseButton.click();
-        await expect(this.expandButton).toBeExisting();
-        await this.expandButton.click();
-        await expect(this.collapseButton).toBeExisting();
+        await expect(this.expandCollapseSelectors("Collapse")).toBeDisplayed();
+        await this.expandCollapseSelectors("Collapse").click();
+        await expect(this.expandCollapseSelectors("Expand")).toBeExisting();
+        await this.expandCollapseSelectors("Expand").click();
+        await expect(this.expandCollapseSelectors("Collapse")).toBeExisting();
         return true
     }
 
     clickEachNavBarButton = async () => {
-        await this.dashboard.click();
+        await this.navBarButtonSelectors("/").click();
         await expect(this.myNextTasks).toBeExisting();
         await expect(this.myNextTasks).toHaveText(expect.stringContaining('My Next Tasks'));
-        await this.cases.click();
-        await expect(this.casesHeader).toBeExisting();
-        await expect(this.casesHeader).toHaveText(expect.stringContaining('Cases'));
+        await this.navBarButtonSelectors("/cases").click();
+        await expect(this.casesAndInsightsHeader).toBeExisting();
+        await expect(this.casesAndInsightsHeader).toHaveText(expect.stringContaining('Cases'));
         await this.clients.click();
         await expect(this.clientsHeader).toBeExisting();
         await expect(this.clientsHeader).toHaveText(expect.stringContaining('Clients / 3rd Parties'));
-        await this.templates.click();
+        await this.navBarButtonSelectors("/templates").click();
         await expect(this.templatesHeader).toBeExisting();
         await expect(this.templatesHeader).toHaveText(expect.stringContaining('Templates'));
-        await this.insights.click();
-        await expect(this.insightsHeader).toBeExisting();
-        await expect(this.insightsHeader).toHaveText(expect.stringContaining('Insights'));
+        await this.navBarButtonSelectors("/insights").click();
+        await expect(this.casesAndInsightsHeader).toBeExisting();
+        await expect(this.casesAndInsightsHeader).toHaveText(expect.stringContaining('Insights'));
         await this.settings.click();
         await expect(this.settingsHeader).toBeExisting();
         await expect(this.settingsHeader).toHaveText(expect.stringContaining('Account Settings'));

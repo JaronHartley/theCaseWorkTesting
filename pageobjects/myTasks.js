@@ -19,7 +19,6 @@ class MyTasks {
             addTimeErrorMessage: $('//div[@role="alert"]'),
             taskTitle: $$('//span[contains(@data-testid, "task-control-title")]'),
             cancelAddTime: $('//button[@data-testid="add-timeentry-fortask-cancel-button"]')
-
         }
     }
 
@@ -32,7 +31,7 @@ class MyTasks {
     }
     
     get addTaskButton () {
-        return $('//button[@data-testid="link-button-Add Task"]')
+        return $('//button[@data-testid="tasks-card-add-task-button"]')
     }
 
     get tasksDropdownOpen () {
@@ -124,7 +123,7 @@ class MyTasks {
             comment = ""
         } = task;
         //open add task window
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         await this.addTaskButton.click()
 
         //title
@@ -205,7 +204,7 @@ class MyTasks {
         await this.addTaskSelectors.submitBtn.click()
 
         //verification
-        await MainPage.cases.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
         let caseCount = await $$('//div[@role="row"]')
         
         const elementCount = await $$('//div[contains(@class, "f1izfyrr f5pgtk9")]')
@@ -237,7 +236,7 @@ class MyTasks {
             comment = ""
         } = task;
         //open add task window
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         await this.addTaskButton.click()
 
         //title
@@ -324,8 +323,8 @@ class MyTasks {
 
     addTime = async (time) => {
         //this function only works with numbers as arguments
-        await MainPage.cases.click()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
+        await MainPage.navBarButtonSelectors("/").click()
         await expect(this.myNextTasksBtn.toBeExisting())
         await this.taskBoxSelectors.taskActionsBtn[0].click()
         const currentTime = Number((await this.taskBoxSelectors.trackedTime[0].getText()).replace(" hrs", ""))
@@ -343,8 +342,8 @@ class MyTasks {
     }
 
     addTimeNegative = async (invalidTime) => {
-        await MainPage.cases.click()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
+        await MainPage.navBarButtonSelectors("/").click()
         await expect(this.myNextTasksBtn.toBeExisting())
         await this.taskBoxSelectors.taskActionsBtn[0].click()
         await this.taskBoxSelectors.taskActions[2].click()
@@ -358,7 +357,7 @@ class MyTasks {
 
     dropdownTestFunc = async () => {
         await browser.maximizeWindow()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         await expect(MainPage.myNextTasks).toBeExisting()
         await this.tasksCaseFilter.click()
         await expect(this.tasksDropdownOpen).toBeExisting()
@@ -386,7 +385,7 @@ class MyTasks {
     }
 
     infoButtonFunc = async () => {
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         await this.infoButton.click()
         await expect(this.infoButtonPopup.toBeExisting())
         return true
@@ -395,11 +394,11 @@ class MyTasks {
     countAllTasksFunc = async (username) => {
         // You can only the user that you are logged in as as a parameter otherwise this will not work
         let myOpenTasks = 0
-        await MainPage.cases.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
         const caseCount = await $$('//div[@role="row"]')
 
         for (let i = 2; i < caseCount.length; i++) {
-            await MainPage.cases.click();
+            await MainPage.navBarButtonSelectors("/cases").click();
             await MainPage.caseRows(i).doubleClick();
             await this.caseTasksBtn.click();
             let previousCount = -1;
@@ -432,7 +431,7 @@ class MyTasks {
                 }
             }
         }
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         await this.allMyTasksBtn.click()
         const first = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
         await first[0].waitForExist({timeout: 5000})
@@ -444,11 +443,11 @@ class MyTasks {
     countNextTasksFunc = async (username) => {
         // You can only the user that you are logged in as as a parameter otherwise this will not work
         let myOpenTasks = 0
-        await MainPage.cases.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
         const caseCount = await $$('//div[@role="row"]')
 
         for (let i = 2; i < caseCount.length; i++) {
-            await MainPage.cases.click();
+            await MainPage.navBarButtonSelectors("/cases").click();
             await MainPage.caseRows(i).doubleClick();
             await this.caseTasksBtn.click();
             let previousCount = -1;
@@ -482,7 +481,7 @@ class MyTasks {
                 }
             }
         }
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         await this.myNextTasksBtn.click()
         const tasksElements = await $$('//div[contains(@class, "___17ziir3 f17msyar f22iagw")]')
         await tasksElements[0].waitForExist({timeout: 5000})
@@ -492,10 +491,9 @@ class MyTasks {
     }
 
     timerStartStop = async () => {
-        await MainPage.cases.click()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
+        await MainPage.navBarButtonSelectors("/").click()
         await expect(this.myNextTasksBtn.toBeExisting())
-        await browser.pause(3000)
         await this.taskBoxSelectors.startTimeBtn[0].click()
         await expect(this.taskBoxSelectors.activeTimer.toBeExisting())
         await this.taskBoxSelectors.stopTimeBtn.click()
@@ -504,8 +502,8 @@ class MyTasks {
     }
 
     editTask = async (task) => {
-        await MainPage.cases.click()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
+        await MainPage.navBarButtonSelectors("/").click()
         await expect(this.myNextTasksBtn).toBeExisting()
         await this.taskBoxSelectors.taskActionsBtn[0].click()
         await this.taskBoxSelectors.taskActions[3].click()
@@ -553,7 +551,7 @@ class MyTasks {
         await expect(this.addTaskSelectors.submitBtn.isClickable())
         await this.addTaskSelectors.submitBtn.click()
         //verification 
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/").click()
         for (let i = 0; i < 2; i++) {
             if (i = 0) { await this.myNextTasksBtn.click()}
             if (i = 1) {await this.allMyTasksBtn.click()}
@@ -568,8 +566,8 @@ class MyTasks {
     }
 
     completeTask = async () => {
-        await MainPage.cases.click()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
+        await MainPage.navBarButtonSelectors("/").click()
         await browser.pause(1000)
         const taskCount = await this.taskBoxSelectors.tasksElementList.length
             //This pause is also essential tasks just do not load immediately
@@ -585,8 +583,8 @@ class MyTasks {
     }
 
     closeTask = async () => {
-        await MainPage.cases.click()
-        await MainPage.dashboard.click()
+        await MainPage.navBarButtonSelectors("/cases").click()
+        await MainPage.navBarButtonSelectors("/").click()
         await browser.pause(1000)
         const taskCount = await this.taskBoxSelectors.tasksElementList.length
             //This pause is also essential tasks just do not load immediately
