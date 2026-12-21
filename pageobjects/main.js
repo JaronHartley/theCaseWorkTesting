@@ -34,7 +34,6 @@ class MainPage {
     }
         
     }
-//selectors for NavBar test
 
     expandCollapseSelectors (x) {
         // Collapse = "Collapse", expand = "Expand"
@@ -100,9 +99,6 @@ class MainPage {
     }
 
     recentCasesDropdownTest = async () => {
-        //test the recent cases dropdown to ensure it opens and closes correctly
-        //and that most recent cases are displayed in the correct order 
-        //and that the cases you click are displayed
         await this.recentCasesButton.click();
         await expect(this.recentCasesOpen).toBeExisting();
         for (let i = 2; i <= 7; i++) {
@@ -125,7 +121,6 @@ class MainPage {
     }
 
     collapseExpandTest = async () => {
-        //Open main page and confirm the nav bar can be collapsed and expanded
         await expect(this.expandCollapseSelectors("Collapse")).toBeDisplayed();
         await this.expandCollapseSelectors("Collapse").click();
         await expect(this.expandCollapseSelectors("Expand")).toBeExisting();

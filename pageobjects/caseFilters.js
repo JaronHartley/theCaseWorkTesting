@@ -3,7 +3,6 @@ import MainPage from '../pageobjects/main.js';
 
 class CaseFilters {
 
-    //Selectors for Case Filter button
     get mainFilterButton () {
         return $('//button[@data-testid="cases-page-filters-button"]')
     }
@@ -115,7 +114,6 @@ class CaseFilters {
         await MainPage.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click()
     
-        //Apply every filter confirm they are applied and that the filter overflow is displayed
         let appliedFilters = 0;
     
         for (let x = 1; x <= 4; x++) {
@@ -133,16 +131,13 @@ class CaseFilters {
         await expect(this.filterTags).toBeExisting();
         await expect(this.filterOverflow).toBeExisting();
     
-        //Clicking on the filter overflow displays the rest of the filters that are applied
         await this.filterOverflow.click();
         await expect(this.filterOverflowOpen).toBeExisting();
-    
-        //Clear all filters button test
+ 
         await this.mainFilterButton.click();
         await this.clearAllFiltersButton.click();
         await expect((await this.filterTagCount).length).toEqual(0);
-    
-        //Add filters again to check the other removal method of clicking each filter
+
         for (let x = 1; x <= 4; x++) {
     
             await $(`(//div[@class="fui-Accordion"]/div[${x}])`).click();
@@ -154,7 +149,6 @@ class CaseFilters {
                     await buttons[i].click();       
                 }
         } 
-        //Remove filters by clicking each one
         while (await this.filterTagCount.length > 0) {
             await this.firstFilterTag.click()
         }
@@ -188,7 +182,6 @@ class CaseFilters {
     }
 
     filterNoCase = async () => {
-        //Apply filters to return no cases. I'm hard coding for simplicity
         await MainPage.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click()
         await this.clearAllFiltersButton.click()

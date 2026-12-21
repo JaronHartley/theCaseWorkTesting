@@ -3,7 +3,6 @@ import { browser } from '@wdio/globals'
 import MainPage from '../pageobjects/main.js';
 
 class MyTasks {
-    //selectors for My Next Tasks test
 
     get taskBoxSelectors () {
         return {
@@ -170,7 +169,6 @@ class MyTasks {
         //effort
         await this.addTaskSelectors.effort.setValue(effort)
         //Case name
-        // Case name
         if (caseName) {
             const values2 = await this.getDropdownContents(this.addTaskSelectors.caseFilterDropdown)
             const assignedCase = await this.getNameFromArray(caseName, values2)
@@ -333,7 +331,7 @@ class MyTasks {
         await this.taskBoxSelectors.addTimeInput.setValue(time)
         await expect(this.taskBoxSelectors.addTimeSubmitBtn.toBeClickable())
         await this.taskBoxSelectors.addTimeSubmitBtn.click()
-        await browser.pause(1000)// This browser pause is NECESSARY!!!! element does not load otherwise pls forgive me using it
+        await browser.pause(1000)
         const rawNewTime = await this.taskBoxSelectors.trackedTime[0].getText()
         const newTime = Number(rawNewTime.replace(" hrs", ""))
         const matchedTime = Number(currentTime) + (time)
@@ -392,7 +390,7 @@ class MyTasks {
     }
 
     countAllTasksFunc = async (username) => {
-        // You can only the user that you are logged in as as a parameter otherwise this will not work
+        // You can only use the user that you are logged in as as the parameter otherwise this will not work
         let myOpenTasks = 0
         await MainPage.navBarButtonSelectors("/cases").click()
         const caseCount = await $$('//div[@role="row"]')
@@ -441,7 +439,7 @@ class MyTasks {
     }
 
     countNextTasksFunc = async (username) => {
-        // You can only the user that you are logged in as as a parameter otherwise this will not work
+        // You can only use the user that you are logged in as as the parameter otherwise this will not work
         let myOpenTasks = 0
         await MainPage.navBarButtonSelectors("/cases").click()
         const caseCount = await $$('//div[@role="row"]')
@@ -570,7 +568,6 @@ class MyTasks {
         await MainPage.navBarButtonSelectors("/").click()
         await browser.pause(1000)
         const taskCount = await this.taskBoxSelectors.tasksElementList.length
-            //This pause is also essential tasks just do not load immediately
         if (taskCount >= 1) {
             await this.taskBoxSelectors.taskActionsBtn[0].click()
             await this.taskBoxSelectors.taskActions[4].click()
@@ -587,7 +584,6 @@ class MyTasks {
         await MainPage.navBarButtonSelectors("/").click()
         await browser.pause(1000)
         const taskCount = await this.taskBoxSelectors.tasksElementList.length
-            //This pause is also essential tasks just do not load immediately
         if (taskCount >= 1) {
             await this.taskBoxSelectors.taskActionsBtn[0].click()
             await this.taskBoxSelectors.taskActions[5].click()
