@@ -2,7 +2,7 @@ import { $ } from '@wdio/globals'
 import { browser } from '@wdio/globals'
 import credentials from './credentials.js';
 
-class MainPage {
+class Navbar {
 
 //url
     websiteURL () {
@@ -154,4 +154,4 @@ class MainPage {
 }
 
 
-export default new MainPage();
+export default new Navbar();

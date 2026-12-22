@@ -1,5 +1,5 @@
-import { expect } from '@wdio/globals';
-import MainPage from '../pageobjects/main.js';
+import { browser, expect } from '@wdio/globals';
+import Navbar from '../pageobjects/navbar.js';
 import CaseFilters from '../pageobjects/caseFilters.js';
 import Credentials from '../pageobjects/credentials.js';
 
@@ -7,14 +7,21 @@ import Credentials from '../pageobjects/credentials.js';
 describe('Case Filters Menu', () => {
 
     it('login', async () => {
-        await MainPage.websiteURL();
-        await MainPage.login(Credentials.user, Credentials.pass);
+        await Navbar.websiteURL();
+        await Navbar.login(Credentials.user, Credentials.pass);
 
     })
 
     it('Tests the application and removal of filters.', async () => {
 
-        await expect(await CaseFilters.addAndRemoveFilters()).toBe(true)
+        //the +N overflow button does not reliably appear in a maximized (1920px) window
+        await browser.setWindowSize(1280, 860)
+        try {
+            await expect(await CaseFilters.addAndRemoveFilters()).toBe(true)
+        } finally {
+            //put the window back so the other tests run maximized
+            await browser.maximizeWindow()
+        }
 
     })
 

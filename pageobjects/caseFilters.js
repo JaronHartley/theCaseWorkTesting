@@ -1,5 +1,5 @@
 import { $ } from '@wdio/globals'
-import MainPage from '../pageobjects/main.js';
+import Navbar from '../pageobjects/navbar.js';
 
 class CaseFilters {
 
@@ -111,7 +111,7 @@ class CaseFilters {
     }
 
     addAndRemoveFilters = async () => {
-        await MainPage.navBarButtonSelectors("/cases").click()
+        await Navbar.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click()
     
         let appliedFilters = 0;
@@ -158,7 +158,7 @@ class CaseFilters {
 
     openAndClose = async () => {
 
-        await MainPage.navBarButtonSelectors("/cases").click()
+        await Navbar.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click();
         for (let x = 4; x >= 1; x--) {
             await this.filterCategories(x).click();
@@ -170,7 +170,7 @@ class CaseFilters {
     }
 
     applyFilterCase = async () => {
-        await MainPage.navBarButtonSelectors("/cases").click()
+        await Navbar.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click()
         await this.clearAllFiltersButton.click()
         const caseName = await this.filterCase("theCase(Doesn't)Work", "Eliana Healy", "Frodo Baggins", "Completed")
@@ -182,7 +182,7 @@ class CaseFilters {
     }
 
     filterNoCase = async () => {
-        await MainPage.navBarButtonSelectors("/cases").click()
+        await Navbar.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click()
         await this.clearAllFiltersButton.click()
         await expect((await this.filterTagCount).length).toEqual(0)
@@ -196,10 +196,10 @@ class CaseFilters {
     }
 
     closeFilterMenu = async () => {
-        await MainPage.navBarButtonSelectors("/cases").click()
+        await Navbar.navBarButtonSelectors("/cases").click()
         await this.mainFilterButton.click()
         await expect(this.filtersMenuOpen).toBeExisting()
-        await MainPage.navBarButtonSelectors("/cases").click()
+        await Navbar.navBarButtonSelectors("/cases").click()
         await expect(this.filtersMenuOpen).not.toBeExisting()
         await this.mainFilterButton.click()
         await expect(this.filtersMenuOpen).toBeExisting()

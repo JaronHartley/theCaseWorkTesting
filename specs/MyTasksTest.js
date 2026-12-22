@@ -1,13 +1,13 @@
 import { expect } from '@wdio/globals';
-import MainPage from '../pageobjects/main.js';
+import Navbar from '../pageobjects/navbar.js';
 import MyTasks from '../pageobjects/myTasks.js';
 import Credentials from '../pageobjects/credentials.js';
 
 describe('My Next Tasks', () => {
 
     it('login', async () => {
-        await MainPage.websiteURL();
-        await MainPage.login(Credentials.user, Credentials.pass);
+        await Navbar.websiteURL();
+        await Navbar.login(Credentials.user, Credentials.pass);
 
     })
     
